@@ -54,7 +54,7 @@ public class Main {
      * Fcitx5-Enhancer is **not** able to run on OSs other than Linux, and it will cause crashes initially.
      * We use this constant to avoid crashes and make it safe for mod-pack developers.
      */
-    public static final boolean IS_LINUX = System.getProperty("os.name").toLowerCase().contains("linux");
+    public static final boolean IS_LINUX = MixinPlugin.IS_LINUX;
 
     //? if <=1.20.4 {
     /*public Main() {

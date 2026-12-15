@@ -11,9 +11,16 @@ import java.util.Set;
  * This MixinConfigPlugin intercepts mixins' loading on non-Linux platforms.
  */
 public class MixinPlugin implements IMixinConfigPlugin {
+    /**
+     * Indicates if the operating system is Linux.
+     * <p>
+     * Evaluated here so Mixin preparation never loads {@link Main} or Minecraft classes early.
+     */
+    public static final boolean IS_LINUX = System.getProperty("os.name").toLowerCase().contains("linux");
+
     @Override
     public boolean shouldApplyMixin(String s, String s1) {
-        return Main.IS_LINUX;
+        return IS_LINUX;
     }
 
     @Override
