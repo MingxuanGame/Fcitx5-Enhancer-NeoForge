@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+**/build/
+versions/*/run/
+versions/*/build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+
+# Runtime artifacts
+.fcitx5-enhancer/
+run/
