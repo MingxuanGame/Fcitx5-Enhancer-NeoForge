@@ -70,14 +70,47 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir(generateModMetadata)
 
+// Render hook mixin (a single standalone, uncommented source file per compatibility version)
+def renderHookClass
+if (stonecutter.eval(mcVersion, '>=26.2')) {
+    renderHookClass = 'GuiRender262Mixin'
+} else if (stonecutter.eval(mcVersion, '>=26.1')) {
+    renderHookClass = 'GameRenderer261Mixin'
+} else if (mcVersion == '1.21.11') {
+    renderHookClass = 'GameRenderer12111Mixin'
+} else if (mcVersion == '1.21.10') {
+    renderHookClass = 'GameRenderer12110Mixin'
+} else if (mcVersion == '1.21.8') {
+    renderHookClass = 'GameRenderer1218Mixin'
+} else if (stonecutter.eval(mcVersion, '>=1.21.3')) {
+    renderHookClass = 'GameRenderer1213Mixin'
+} else if (stonecutter.eval(mcVersion, '>=1.21.1')) {
+    renderHookClass = 'GameRenderer1211Mixin'
+} else if (stonecutter.eval(mcVersion, '>=1.20.2')) {
+    renderHookClass = 'GameRenderer1202Mixin'
+} else {
+    renderHookClass = 'GameRenderer1201Mixin'
+}
+def renderMixinSrcDir = layout.buildDirectory.dir('generated/sources/renderMixin')
+def generateRenderMixin = tasks.register('generateRenderMixin', Sync) {
+    from(rootProject.file('src/render/java')) {
+        include "top/mxgame/fcitx5/mixins/render/${renderHookClass}.java"
+    }
+    into(renderMixinSrcDir)
+}
+sourceSets.main.java.srcDir(generateRenderMixin)
+tasks.named('compileJava') {
+    dependsOn(generateRenderMixin)
+}
+
 // Mixin configuration (class set and compatibility level vary by Minecraft version)
 def mixinClasses = []
 if (stonecutter.eval(mcVersion, '>=26.2')) {
-    mixinClasses = ['EditBoxMixin', 'GuiMixin', 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
+    mixinClasses = ['EditBoxMixin', 'GuiMixin', "render.${renderHookClass}".toString(), 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
 } else if (stonecutter.eval(mcVersion, '>=26.1')) {
-    mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
+    mixinClasses = ['EditBoxMixin', "render.${renderHookClass}".toString(), 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
 } else {
-    mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'KeyboardHandlerMixin', 'KeyboardInvoker', 'MinecraftMixin', 'MouseHandlerMixin']
+    mixinClasses = ['EditBoxMixin', "render.${renderHookClass}".toString(), 'KeyboardHandlerMixin', 'KeyboardInvoker', 'MinecraftMixin', 'MouseHandlerMixin']
     if (stonecutter.eval(mcVersion, '<=1.21.5')) {
         mixinClasses.add(2, 'GuiGraphicsMixin')
     }
@@ -86,6 +119,7 @@ def compatibilityLevel = targetJavaVersion >= 25 ? 'JAVA_25' : targetJavaVersion
 def mixinConfigDir = layout.buildDirectory.dir('generated/sources/mixinConfig')
 def generateMixinConfig = tasks.register('generateMixinConfig') {
     inputs.property('mcVersion', mcVersion)
+    inputs.property('mixinClasses', mixinClasses)
     outputs.dir(mixinConfigDir)
     doLast {
         def config = [
