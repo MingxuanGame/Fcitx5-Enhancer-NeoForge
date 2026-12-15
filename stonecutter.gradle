@@ -1,0 +1,18 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+}
+
+stonecutter.active '26.3'
+
+tasks.register('buildAll', Copy) {
+    group = 'build'
+    description = 'Builds every supported Minecraft version and collects the JARs into build/libs.'
+    dependsOn subprojects.findAll { it.name != 'common' }.collect { "${it.path}:build" }
+
+    from('versions') {
+        include '*/build/libs/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir('libs')
+}

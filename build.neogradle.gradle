@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '7.1.39'
+}
+
+apply from: rootProject.file('build.common.gradle')
+
+def mixinextrasVersion = property('mixinextras_version')
+
+runs {
+    configureEach {
+        modSource project.sourceSets.main
+    }
+    client { }
+}
+
+// NeoGradle 7.1.39 ships a Java 21-compiled JavaSourceTransformer while Minecraft 1.20.2 targets Java 17.
+tasks.matching { it.name == 'neoFormTransformSource' }.configureEach {
+    javaVersion.set(JavaLanguageVersion.of(21))
+}
+
+// Use the combined JarJar JAR as the final artifact and keep the plain JAR out of build/libs.
+tasks.named('jar', Jar) {
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.named('jarJar') {
+    archiveClassifier = ''
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:${property('neo_version')}"
+    implementation "io.github.llamalad7:mixinextras-neoforge:${mixinextrasVersion}"
+    jarJar("io.github.llamalad7:mixinextras-neoforge:[${mixinextrasVersion},)") {
+        version {
+            prefer mixinextrasVersion
+        }
+    }
+}

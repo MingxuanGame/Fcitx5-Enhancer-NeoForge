@@ -1,0 +1,36 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+rootProject.name = 'fcitx5-enhancer'
+
+stonecutter {
+    kotlinController = false
+    centralScript = 'build.neoforge.gradle'
+
+    create(getRootProject()) {
+        mapBuilds { branch, node ->
+            switch (node.project) {
+                case '1.20.1': return 'build.legacyforge.gradle'
+                case '1.20.2': return 'build.neogradle.gradle'
+                default: return 'build.neoforge.gradle'
+            }
+        }
+        versions(
+                '1.20.1', '1.20.2', '1.20.4', '1.20.6', '1.21.1', '1.21.3',
+                '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11',
+                '26.1.2', '26.2', '26.3'
+        )
+        vcsVersion = '26.3'
+    }
+}
+
+include ':common'
