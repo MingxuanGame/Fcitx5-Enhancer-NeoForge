@@ -39,6 +39,7 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextrasVersion}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextrasVersion}"
 
     implementation "io.github.llamalad7:mixinextras-forge:${mixinextrasVersion}"
     jarJar(implementation("io.github.llamalad7:mixinextras-forge:${mixinextrasVersion}")) {

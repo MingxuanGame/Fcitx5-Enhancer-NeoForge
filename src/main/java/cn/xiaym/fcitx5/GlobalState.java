@@ -3,6 +3,11 @@ package cn.xiaym.fcitx5;
 import cn.xiaym.fcitx5.mixins.EditBoxMixin;
 import cn.xiaym.fcitx5.mixins.KeyboardHandlerMixin;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+//? if <=1.21.5 {
+/*import cn.xiaym.fcitx5.compat.legacy.Rect;
+import java.util.HashSet;
+import java.util.Set;
+*///? }
 
 public class GlobalState {
     public static boolean gameInitialized = false;
@@ -29,4 +34,13 @@ public class GlobalState {
 
     public static boolean selectingElement = false;
     public static GuiEventListener selectedElement = null;
+
+    //? if <=1.21.11 {
+    /*public static String waylandPreedit = null;
+    *///? }
+
+    //? if <=1.21.5 {
+    /*public static boolean simulateDrawing = false;
+    public static Set<Rect> simulatedRectSet = new HashSet<>();
+    *///? }
 }

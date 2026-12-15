@@ -3,13 +3,32 @@ package cn.xiaym.fcitx5;
 import cn.xiaym.fcitx5.config.ModConfig;
 import cn.xiaym.fcitx5.screen.IncompatibleNoticeScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.toasts.ToastManager;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+//? if >=1.20.2 {
 import net.neoforged.api.distmarker.Dist;
+//? } else {
+/*import net.minecraftforge.api.distmarker.Dist;
+*///? }
+//? if >=1.20.6 {
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+//? } else if >=1.20.2 {
+/*import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.ConfigScreenHandler;
+*///? } else {
+/*import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
+*///? }
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,7 +41,11 @@ import java.nio.file.StandardCopyOption;
  *
  * @see Fcitx5
  */
+//? if >=1.20.6 {
 @Mod(value = Main.MOD_ID, dist = Dist.CLIENT)
+//? } else {
+/*@Mod(Main.MOD_ID)
+*///? }
 public class Main {
     public static final String MOD_ID = "fcitx5_enhancer";
     /**
@@ -33,10 +56,34 @@ public class Main {
      */
     public static final boolean IS_LINUX = System.getProperty("os.name").toLowerCase().contains("linux");
 
+    //? if <=1.20.4 {
+    /*public Main() {
+        if (FMLEnvironment.dist != Dist.CLIENT) {
+            return;
+        }
+
+        registerLegacyConfigScreen();
+        initializeClient();
+    }
+
+    private static void registerLegacyConfigScreen() {
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> createConfigScreen(parent)));
+    }
+    *///? } else {
     public Main(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class,
-                (modContainer, parent) -> IS_LINUX ? ModConfig.createScreen(parent) : new IncompatibleNoticeScreen(parent));
+                (modContainer, parent) -> createConfigScreen(parent));
 
+        initializeClient();
+    }
+    //? }
+
+    private static Screen createConfigScreen(Screen parent) {
+        return IS_LINUX ? ModConfig.createScreen(parent) : new IncompatibleNoticeScreen(parent);
+    }
+
+    private static void initializeClient() {
         if (!IS_LINUX) {
             Fcitx5.LOGGER.warn("Warning - You're trying loading Fcitx5-Enhancer on non-Linux platform, which is unsupported! - Disabling.");
             return;
@@ -109,11 +156,15 @@ public class Main {
         *///? }
     }
 
-    public static ToastManager getToastManager() {
+    public static void showToast(Component title, Component description) {
         //? if >=26.2 {
-        return Minecraft.getInstance().gui.toastManager();
-        //? } else {
-        /*return Minecraft.getInstance().getToastManager();
+        SystemToast.add(Minecraft.getInstance().gui.toastManager(), new SystemToast.SystemToastId(3000), title, description);
+        //? } else if >=1.21.3 {
+        /*SystemToast.add(Minecraft.getInstance().getToastManager(), new SystemToast.SystemToastId(3000), title, description);
+        *///? } else if >=1.20.4 {
+        /*SystemToast.add(Minecraft.getInstance().getToasts(), new SystemToast.SystemToastId(3000), title, description);
+        *///? } else {
+        /*SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, title, description);
         *///? }
     }
 }

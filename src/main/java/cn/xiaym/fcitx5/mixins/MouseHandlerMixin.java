@@ -13,10 +13,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=1.21.10 {
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+//? }
 import net.minecraft.network.chat.Component;
 //? if >=26.3 {
 import org.lwjgl.sdl.SDLMouse;
@@ -38,12 +39,21 @@ import java.util.Optional;
 @Mixin(MouseHandler.class)
 public class MouseHandlerMixin {
     @Unique
-    private static final long HANDLE = Minecraft.getInstance().getWindow().handle();
-    @Unique
-    private static final SystemToast.SystemToastId TOAST_TYPE = new SystemToast.SystemToastId(3000);
+    private static final long HANDLE = Minecraft.getInstance().getWindow()
+            //? if >=1.21.10 {
+            .handle();
+            //? } else {
+            /*.getWindow();
+            *///? }
 
+    //? if >=1.21.10 {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     public void onMouseButton(long window, MouseButtonInfo input, int action, CallbackInfo ci) {
+        int button = input.button();
+    //? } else {
+    /*@Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
+    public void onMouseButton(long window, int button, int action, int modifiers, CallbackInfo ci) {
+    *///? }
         Screen screen = Main.getScreen();
         if (window != HANDLE || screen == null || !GlobalState.selectingElement) {
             return;
@@ -51,7 +61,7 @@ public class MouseHandlerMixin {
 
         ci.cancel();
 
-        switch (input.button()) {
+        switch (button) {
             //? if >=26.3 {
             case SDLMouse.SDL_BUTTON_LEFT -> {
             //? } else {
@@ -63,7 +73,7 @@ public class MouseHandlerMixin {
 
                 ElementRule rule = ModConfig.getOrCreateElementRule(screen.getClass()
                         .getName(), GlobalState.selectedElement.getClass().getName());
-                SystemToast.add(Main.getToastManager(), TOAST_TYPE, Component.translatable("fcitx5.selector.completed"), Component.translatable(rule.comment() == null ? "fcitx5.selector.new" : "fcitx5.selector.existing"));
+                Main.showToast(Component.translatable("fcitx5.selector.completed"), Component.translatable(rule.comment() == null ? "fcitx5.selector.new" : "fcitx5.selector.existing"));
 
                 Main.setScreen(new ElementRuleEditScreen(screen, rule, () -> ModConfig.userElementRules.remove(rule), newValue -> {
                     ModConfig.updateList(ModConfig.userElementRules, rule, newValue);
@@ -77,7 +87,7 @@ public class MouseHandlerMixin {
             /*case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> {
             *///? }
                 ScreenRule rule = ModConfig.getOrCreateScreenRule(screen.getClass().getName());
-                SystemToast.add(Main.getToastManager(), TOAST_TYPE, Component.translatable("fcitx5.selector.completed"), Component.translatable(rule.comment() == null ? "fcitx5.selector.new" : "fcitx5.selector.existing"));
+                Main.showToast(Component.translatable("fcitx5.selector.completed"), Component.translatable(rule.comment() == null ? "fcitx5.selector.new" : "fcitx5.selector.existing"));
 
                 Main.setScreen(new ScreenRuleEditScreen(screen, rule, () -> ModConfig.userScreenRules.remove(rule), newValue -> {
                     ModConfig.updateList(ModConfig.userScreenRules, rule, newValue);
@@ -93,18 +103,45 @@ public class MouseHandlerMixin {
         GlobalState.selectingElement = false;
     }
 
+    //? if >=1.21.10 {
     @WrapOperation(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"))
     public boolean onMouseClickedElement(Screen instance, MouseButtonEvent click, boolean b, Operation<Boolean> original) {
         boolean originalResult = original.call(instance, click, b);
+        notifyElementFocus(instance, click.x(), click.y());
+        return originalResult;
+    }
+    //? } else if >=1.21.3 {
+    /*@WrapOperation(method = "onPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(DDI)Z"))
+    public boolean onMouseClickedElement(Screen instance, double d, double e, int i, Operation<Boolean> original) {
+        boolean originalResult = original.call(instance, d, e, i);
+        notifyElementFocus(instance, d, e);
+        return originalResult;
+    }
+    *///? } else if >=1.20.2 {
+    /*@WrapOperation(method = "lambda$onPress$0([ZLnet/minecraft/client/gui/screens/Screen;DDI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(DDI)Z"))
+    private static boolean onMouseClickedElement(Screen instance, double d, double e, int i, Operation<Boolean> original) {
+        boolean originalResult = original.call(instance, d, e, i);
+        notifyElementFocus(instance, d, e);
+        return originalResult;
+    }
+    *///? } else {
+    /*@WrapOperation(method = "lambda$onPress$0([ZLnet/minecraft/client/gui/screens/Screen;DDI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(DDI)Z"))
+    private boolean onMouseClickedElement(Screen instance, double d, double e, int i, Operation<Boolean> original) {
+        boolean originalResult = original.call(instance, d, e, i);
+        notifyElementFocus(instance, d, e);
+        return originalResult;
+    }
+    *///? }
+
+    @Unique
+    private static void notifyElementFocus(Screen instance, double x, double y) {
         Screen screen = Main.getScreen();
         if (screen == null) {
-            return originalResult;
+            return;
         }
 
-        Optional<GuiEventListener> hoveredOpt = instance.getChildAt(click.x(), click.y());
+        Optional<GuiEventListener> hoveredOpt = instance.getChildAt(x, y);
         IMBlockerListener.onElementFocus(hoveredOpt.orElse(null), screen);
-
-        return originalResult;
     }
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
@@ -121,8 +158,14 @@ public class MouseHandlerMixin {
             ci.cancel();
         }
     }
-    //? } else {
+    //? } else if >=1.21.1 {
     /*public void onFilesDropped(long window, List<Path> paths, int invalidFilesCount, CallbackInfo ci) {
+        if (window == HANDLE && GlobalState.selectingElement) {
+            ci.cancel();
+        }
+    }
+    *///? } else {
+    /*public void onFilesDropped(long window, List<Path> paths, CallbackInfo ci) {
         if (window == HANDLE && GlobalState.selectingElement) {
             ci.cancel();
         }

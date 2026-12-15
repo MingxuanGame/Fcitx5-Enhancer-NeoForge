@@ -71,14 +71,14 @@ sourceSets.main.resources.srcDir(generateModMetadata)
 
 // Mixin configuration (class set and compatibility level vary by Minecraft version)
 def mixinClasses = []
-if (stonecutter.eval(mcVersion, '>=26.3')) {
+if (stonecutter.eval(mcVersion, '>=26.2')) {
     mixinClasses = ['EditBoxMixin', 'GuiMixin', 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
 } else if (stonecutter.eval(mcVersion, '>=26.1')) {
-    mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'GuiMixin', 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
+    mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'KeyboardHandlerMixin', 'MinecraftMixin', 'MouseHandlerMixin']
 } else {
     mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'KeyboardHandlerMixin', 'KeyboardInvoker', 'MinecraftMixin', 'MouseHandlerMixin']
     if (stonecutter.eval(mcVersion, '<=1.21.5')) {
-        mixinClasses.add(0, 'GuiGraphicsMixin')
+        mixinClasses.add(2, 'GuiGraphicsMixin')
     }
 }
 def compatibilityLevel = targetJavaVersion >= 25 ? 'JAVA_25' : targetJavaVersion >= 21 ? 'JAVA_21' : 'JAVA_17'

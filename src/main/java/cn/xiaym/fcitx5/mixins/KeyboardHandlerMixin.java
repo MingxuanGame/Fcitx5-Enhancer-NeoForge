@@ -9,8 +9,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 *///? }
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.10 {
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+//? }
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +26,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(KeyboardHandler.class)
 public class KeyboardHandlerMixin {
     @Unique
-    private static final long HANDLE = Minecraft.getInstance().getWindow().handle();
+    private static final long HANDLE = Minecraft.getInstance().getWindow()
+            //? if >=1.21.10 {
+            .handle();
+            //? } else {
+            /*.getWindow();
+            *///? }
 
     @Unique
     private static final int[] PREVENT_KEYS = {
@@ -55,8 +62,12 @@ public class KeyboardHandlerMixin {
     }
 
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
+    //? if >=1.21.10 {
     public void onKey(long window, int action, KeyEvent input, CallbackInfo ci) {
         int key = input.key();
+    //? } else {
+    /*public void onKey(long window, int key, int scancode, int action, int modifiers, CallbackInfo ci) {
+    *///? }
         GlobalState.allowToType = true;
         if (window != HANDLE) {
             return;
@@ -77,7 +88,11 @@ public class KeyboardHandlerMixin {
     }
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
+    //? if >=1.21.10 {
     public void onChar(long window, CharacterEvent input, CallbackInfo ci) {
+    //? } else {
+    /*public void onChar(long window, int codePoint, int modifiers, CallbackInfo ci) {
+    *///? }
         if (window == HANDLE) {
             if (GlobalState.selectingElement) {
                 ci.cancel();

@@ -1,3 +1,4 @@
+//? if >=26.2 {
 package cn.xiaym.fcitx5.mixins;
 
 import cn.xiaym.fcitx5.Fcitx5;
@@ -33,21 +34,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Stack;
 
-@Mixin(
-        //? if >=26.2 {
-        Gui.class
-        //? } else {
-        /*Minecraft.class
-        *///? }
-)
+@Mixin(Gui.class)
 public class GuiMixin {
-    //? if >=26.2 {
     @Shadow
     private @Nullable Screen screen;
-    //? } else {
-    /*@Shadow
-    public @Nullable Screen screen;
-    *///? }
 
     @Unique
     private static void checkBlocker(Screen screen, Screen prevScreen) {
@@ -70,13 +60,7 @@ public class GuiMixin {
         GlobalState.selectingElement = false;
     }
 
-    @Inject(method = "openChatScreen", at = @At(value = "INVOKE", target =
-            //? if >=26.2 {
-            "Lnet/minecraft/client/gui/components/ChatComponent;openScreen(Lnet/minecraft/client/gui/components/ChatComponent$ChatMethod;Lnet/minecraft/client/gui/screens/ChatScreen$ChatConstructor;)V"
-            //? } else {
-            /*"Lnet/minecraft/client/gui/Gui;getChat()Lnet/minecraft/client/gui/components/ChatComponent;"
-            *///? }
-    ))
+    @Inject(method = "openChatScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;openScreen(Lnet/minecraft/client/gui/components/ChatComponent$ChatMethod;Lnet/minecraft/client/gui/screens/ChatScreen$ChatConstructor;)V"))
     public void openChatScreen(ChatComponent.ChatMethod method, CallbackInfo ci) {
         String text = method.prefix();
         if (!text.startsWith("/")) {
@@ -88,15 +72,14 @@ public class GuiMixin {
         }
     }
 
-    //? if >=26.3 {
     @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;extractScreen(Lnet/minecraft/client/gui/screens/Screen;Ljava/util/Stack;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private static void wrapRender(Screen screen, Stack<Screen> backgroundLayers, GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, Operation<Void> original) {
+    private void wrapRender(Screen screen, Stack<Screen> backgroundLayers, GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, Operation<Void> original) {
         original.call(screen, backgroundLayers, context, mouseX, mouseY, deltaTicks);
         renderSelectionOverlay(context, mouseX, mouseY, deltaTicks);
     }
 
     @Unique
-    private static void renderSelectionOverlay(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    private void renderSelectionOverlay(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
         Screen screen = Main.getScreen();
         if (!GlobalState.selectingElement || screen == null) {
             return;
@@ -137,5 +120,5 @@ public class GuiMixin {
             context.fill(bounds.left(), bounds.top(), bounds.right(), bounds.bottom(), ARGB.color(50, 0, 0, 255));
         }
     }
-    //? }
 }
+//? }
