@@ -30,6 +30,6 @@ config="fcitx5-enhancer.mixins.json"
 [[dependencies.${mod_id}]]
     modId="cloth_config"
     type="required"
-    versionRange="[${cloth_config_version},)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="CLIENT"

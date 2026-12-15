@@ -33,7 +33,13 @@ dependencies {
         exclude module: 'junixsocket-core'
         exclude module: 'slf4j-api'
     }
-    implementation "me.shedaniel.cloth:${clothConfigModule}:${property('cloth_config_version')}"
+
+    if (mcVersion == '1.20.1') {
+        // Cloth Config for 1.20.1 Forge is SRG-mapped and must be remapped by ModDevGradle.
+        modImplementation "me.shedaniel.cloth:${clothConfigModule}:${property('cloth_config_version')}"
+    } else {
+        implementation "me.shedaniel.cloth:${clothConfigModule}:${property('cloth_config_version')}"
+    }
 }
 
 // Mod metadata (mods.toml on <=1.20.4, neoforge.mods.toml on >=1.20.5)
@@ -72,7 +78,7 @@ if (stonecutter.eval(mcVersion, '>=26.3')) {
 } else {
     mixinClasses = ['EditBoxMixin', 'GameRendererMixin', 'KeyboardHandlerMixin', 'KeyboardInvoker', 'MinecraftMixin', 'MouseHandlerMixin']
     if (stonecutter.eval(mcVersion, '<=1.21.5')) {
-        mixinClasses.add(0, 'DrawContextMixin')
+        mixinClasses.add(0, 'GuiGraphicsMixin')
     }
 }
 def compatibilityLevel = targetJavaVersion >= 25 ? 'JAVA_25' : targetJavaVersion >= 21 ? 'JAVA_21' : 'JAVA_17'

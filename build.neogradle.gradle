@@ -25,6 +25,7 @@ tasks.named('jar', Jar) {
 }
 tasks.named('jarJar') {
     archiveClassifier = ''
+    manifest.attributes('MixinConfigs': 'fcitx5-enhancer.mixins.json')
 }
 
 dependencies {

@@ -32,6 +32,11 @@ tasks.named('createMinecraftArtifacts') {
 }
 
 dependencies {
+    additionalRuntimeClasspath(project(':common')) {
+        exclude module: 'junixsocket-core'
+        exclude module: 'slf4j-api'
+    }
+
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextrasVersion}"
 

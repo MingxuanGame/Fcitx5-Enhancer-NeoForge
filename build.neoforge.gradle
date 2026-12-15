@@ -24,6 +24,17 @@ neoForge {
     }
 }
 
+dependencies {
+    // ModDevGradle 2.0.150 removed the additional classpath for 1.21.10+; newer
+    // versions are loaded through FML's module layer from the standard classpath.
+    if (stonecutter.eval(stonecutter.current.version, '<=1.21.9')) {
+        additionalRuntimeClasspath(project(':common')) {
+            exclude module: 'junixsocket-core'
+            exclude module: 'slf4j-api'
+        }
+    }
+}
+
 tasks.named('createMinecraftArtifacts') {
     dependsOn 'stonecutterGenerate'
 }

@@ -27,6 +27,6 @@ logoFile="icon.png"
 [[dependencies.${mod_id}]]
     modId="cloth_config"
     mandatory=true
-    versionRange="[${cloth_config_version},)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="CLIENT"
