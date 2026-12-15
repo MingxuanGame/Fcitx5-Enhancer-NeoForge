@@ -2,7 +2,7 @@
 #include <cstring>
 
 #include "text-input-unstable-v3-client-protocol.h"
-#include "cn_xiaym_fcitx5_Fcitx5Wayland.h"
+#include "top_mxgame_fcitx5_Fcitx5Wayland.h"
 
 // Global Variables
 wl_seat *waylandSeat = nullptr;
@@ -52,7 +52,7 @@ static void handleTextInputLeave(void *, zwp_text_input_v3 *, wl_surface *) {
 }
 
 static void callStringConsumer(JNIEnv *env, const char *methodName, const char *text) {
-    auto const fcitx5Class = env->FindClass("cn/xiaym/fcitx5/Fcitx5Wayland");
+    auto const fcitx5Class = env->FindClass("top/mxgame/fcitx5/Fcitx5Wayland");
     auto const consumerId = env->GetStaticFieldID(fcitx5Class, methodName, "Ljava/util/function/Consumer;");
     auto const consumerObject = env->GetStaticObjectField(fcitx5Class, consumerId);
     if (env->IsSameObject(consumerObject, nullptr)) {
@@ -93,13 +93,13 @@ static constexpr zwp_text_input_v3_listener textInputListener = {
 // text_input_v3 Listeners End
 
 extern "C" {
-JNIEXPORT void JNICALL Java_cn_xiaym_fcitx5_Fcitx5Wayland_initialize(JNIEnv *env, jclass, const jlong displayId) {
+JNIEXPORT void JNICALL Java_top_mxgame_fcitx5_Fcitx5Wayland_initialize(JNIEnv *env, jclass, const jlong displayId) {
     auto *display = reinterpret_cast<wl_display *>(displayId);
     wl_registry_add_listener(wl_display_get_registry(display), &registryListener, nullptr);
     wl_display_dispatch(display);
     wl_display_roundtrip(display);
 
-    auto const fcitx5Class = env->FindClass("cn/xiaym/fcitx5/Fcitx5");
+    auto const fcitx5Class = env->FindClass("top/mxgame/fcitx5/Fcitx5");
     auto const loggerId = env->GetStaticFieldID(fcitx5Class, "LOGGER", "Lorg/apache/logging/log4j/Logger;");
     auto const loggerObj = env->GetStaticObjectField(fcitx5Class, loggerId);
     auto const loggerClass = env->GetObjectClass(loggerObj);
@@ -120,7 +120,7 @@ JNIEXPORT void JNICALL Java_cn_xiaym_fcitx5_Fcitx5Wayland_initialize(JNIEnv *env
     env->DeleteLocalRef(loggerObj);
 }
 
-JNIEXPORT void JNICALL Java_cn_xiaym_fcitx5_Fcitx5Wayland_updateWindow(JNIEnv *, jclass, jint width, jint height) {
+JNIEXPORT void JNICALL Java_top_mxgame_fcitx5_Fcitx5Wayland_updateWindow(JNIEnv *, jclass, jint width, jint height) {
     zwp_text_input_v3_set_cursor_rectangle(textInput, 0, height, width, height);
     zwp_text_input_v3_commit(textInput);
 }

@@ -22,8 +22,8 @@ shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     minimize()
-    relocate('org.freedesktop.dbus', 'cn.xiaym.fcitx5.deps.dbus')
-    include('META-INF/services/cn.*', 'cn/**', 'org/**', 'native/**')
+    relocate('org.freedesktop.dbus', 'top.mxgame.fcitx5.deps.dbus')
+    include('META-INF/services/top.*', 'top/**', 'org/**', 'native/**')
     exclude('**/internal/ClassRefs.class')
 
     dependencies {

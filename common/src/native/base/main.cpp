@@ -6,7 +6,7 @@
 #include <thread>
 #include <sys/socket.h>
 #include <X11/Xlib.h>
-#include "cn_xiaym_fcitx5_Fcitx5.h"
+#include "top_mxgame_fcitx5_Fcitx5.h"
 
 static constexpr auto FCITX5_WINDOW_NAME = "Fcitx5 Input Window";
 
@@ -41,7 +41,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     JNIEnv *env = nullptr;
 
     if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) == JNI_OK && env) {
-        if (const auto cls = env->FindClass("cn/xiaym/fcitx5/Fcitx5")) {
+        if (const auto cls = env->FindClass("top/mxgame/fcitx5/Fcitx5")) {
             g_class = reinterpret_cast<jclass>(env->NewGlobalRef(cls));
             env->DeleteLocalRef(cls);
             g_onTypingChanged = env->GetStaticMethodID(
@@ -323,11 +323,11 @@ static bool initialize() {
 }
 
 extern "C" {
-JNIEXPORT void JNICALL Java_cn_xiaym_fcitx5_Fcitx5_initialize(JNIEnv *, jclass) {
+JNIEXPORT void JNICALL Java_top_mxgame_fcitx5_Fcitx5_initialize(JNIEnv *, jclass) {
     initialize();
 }
 
-JNIEXPORT jboolean JNICALL Java_cn_xiaym_fcitx5_Fcitx5_findWindow(JNIEnv *, jclass) {
+JNIEXPORT jboolean JNICALL Java_top_mxgame_fcitx5_Fcitx5_findWindow(JNIEnv *, jclass) {
     return initialize() ? JNI_TRUE : JNI_FALSE;
 }
 }

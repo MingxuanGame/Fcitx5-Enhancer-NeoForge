@@ -90,14 +90,14 @@ def generateMixinConfig = tasks.register('generateMixinConfig') {
         def config = [
                 required          : true,
                 minVersion        : '0.8',
-                package           : 'cn.xiaym.fcitx5.mixins',
+                package           : 'top.mxgame.fcitx5.mixins',
                 compatibilityLevel: compatibilityLevel,
         ]
         if (mcVersion == '1.20.1') {
             config.refmap = 'fcitx5-enhancer.refmap.json'
         }
         config.injectors = [defaultRequire: 1]
-        config.plugin = 'cn.xiaym.fcitx5.MixinPlugin'
+        config.plugin = 'top.mxgame.fcitx5.MixinPlugin'
         config.client = mixinClasses
         def out = mixinConfigDir.get().file('fcitx5-enhancer.mixins.json').asFile
         out.parentFile.mkdirs()
