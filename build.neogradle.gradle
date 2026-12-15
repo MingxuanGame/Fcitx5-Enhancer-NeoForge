@@ -10,6 +10,7 @@ def mixinextrasVersion = property('mixinextras_version')
 runs {
     configureEach {
         modSource project.sourceSets.main
+        modSource project(':common').sourceSets.main
     }
     client { }
 }

@@ -53,6 +53,7 @@ def metadataProperties = [
         mod_license             : property('mod_license'),
         mod_authors             : property('mod_authors'),
         mod_description         : property('mod_description'),
+        icon_property           : stonecutter.eval(mcVersion, '>=26.3') ? 'iconFile' : 'logoFile',
         loader_mod_id           : mcVersion == '1.20.1' ? 'forge' : 'neoforge',
         loader_version_range    : property('loader_version_range'),
         loader_dep_version_range: mcVersion == '1.20.1' ? property('forge_version_range') : property('neo_version_range'),

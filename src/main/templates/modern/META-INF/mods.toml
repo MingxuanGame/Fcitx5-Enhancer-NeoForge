@@ -8,7 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
-logoFile="icon.png"
+${icon_property}="icon.png"
 
 [[mixins]]
 config="fcitx5-enhancer.mixins.json"

@@ -21,6 +21,7 @@ java {
 shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
+    from('src/shadow/resources')
     minimize()
     relocate('org.freedesktop.dbus', 'top.mxgame.fcitx5.deps.dbus')
     include('META-INF/services/top.*', 'top/**', 'org/**', 'native/**')
