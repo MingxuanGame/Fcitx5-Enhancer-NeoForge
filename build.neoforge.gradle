@@ -26,10 +26,14 @@ neoForge {
 }
 
 dependencies {
-    // ModDevGradle 2.0.150 removed the additional classpath for 1.21.10+; newer
-    // versions are loaded through FML's module layer from the standard classpath.
+    // ModDevGradle 2.0.150 removed additionalRuntimeClasspath for 1.21.10+; on <=1.21.9,
+    // :common's own classes are already part of the mod sourceSets above, so only its
+    // third-party D-Bus dependencies need to be placed on the module layer.
     if (stonecutter.eval(stonecutter.current.version, '<=1.21.9')) {
-        additionalRuntimeClasspath(project(':common')) {
+        additionalRuntimeClasspath('com.github.hypfvieh:dbus-java-core:5.1.1') {
+            exclude module: 'slf4j-api'
+        }
+        additionalRuntimeClasspath('com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.1.1') {
             exclude module: 'junixsocket-core'
             exclude module: 'slf4j-api'
         }

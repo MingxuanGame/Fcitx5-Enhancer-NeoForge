@@ -33,7 +33,10 @@ tasks.named('createMinecraftArtifacts') {
 }
 
 dependencies {
-    additionalRuntimeClasspath(project(':common')) {
+    additionalRuntimeClasspath('com.github.hypfvieh:dbus-java-core:5.1.1') {
+        exclude module: 'slf4j-api'
+    }
+    additionalRuntimeClasspath('com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.1.1') {
         exclude module: 'junixsocket-core'
         exclude module: 'slf4j-api'
     }
