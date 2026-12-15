@@ -14,7 +14,11 @@ import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+//? if >=1.20.2 {
 import net.neoforged.fml.loading.FMLPaths;
+//? } else {
+/*import net.minecraftforge.fml.loading.FMLPaths;
+*///? }
 //? if <26.3 {
 /*import org.lwjgl.glfw.GLFW;
 *///? }
@@ -46,6 +50,11 @@ public class ModConfig {
     public static BuiltinRuleSet.RuleSetBinding[] builtinRuleSets = BuiltinRuleSet.RULESETS;
     public static List<ElementRule> userElementRules = new ArrayList<>();
     public static List<ScreenRule> userScreenRules = new ArrayList<>();
+    //? if <=1.21.11 {
+    /*public static boolean nativeWaylandOverlayEnabled = true;
+    public static int nativeWaylandOverlayX = 10;
+    public static int nativeWaylandOverlayY = 10;
+    *///? }
 
     static {
         register(boolean.class, JsonObject::addProperty, (o, k) -> o.get(k).getAsBoolean());
@@ -310,6 +319,20 @@ public class ModConfig {
         builder.getOrCreateCategory(Component.translatable("fcitx5.config.category.userRules"))
                 .addEntry(new UserRuleListSqrEntry<>(Component.translatable("fcitx5.config.userRules.subCategory.elementRules"), userElementRules, true, newValue -> userElementRules = newValue, () -> new ElementRule("", null, null, false)))
                 .addEntry(new UserRuleListSqrEntry<>(Component.translatable("fcitx5.config.userRules.subCategory.screenRules"), userScreenRules, true, newValue -> userScreenRules = newValue, () -> new ScreenRule("", null, false)));
+
+        //? if <=1.21.11 {
+        /*builder.getOrCreateCategory(Component.translatable("fcitx5.config.category.nativeWayland"))
+                .addEntry(entryBuilder.startBooleanToggle(Component.translatable("fcitx5.config.nativeWayland.preeditEnabled.title"), nativeWaylandOverlayEnabled)
+                        .setTooltip(Component.translatable("fcitx5.config.nativeWayland.preeditEnabled.description"))
+                        .setDefaultValue(true).setSaveConsumer(newValue -> nativeWaylandOverlayEnabled = newValue)
+                        .build())
+                .addEntry(entryBuilder.startIntField(Component.translatable("fcitx5.config.nativeWayland.preeditX.title"), nativeWaylandOverlayX)
+                        .setTooltip(Component.translatable("fcitx5.config.nativeWayland.preeditX.description"))
+                        .setDefaultValue(10).setSaveConsumer(newValue -> nativeWaylandOverlayX = newValue).build())
+                .addEntry(entryBuilder.startIntField(Component.translatable("fcitx5.config.nativeWayland.preeditY.title"), nativeWaylandOverlayY)
+                        .setTooltip(Component.translatable("fcitx5.config.nativeWayland.preeditY.description"))
+                        .setDefaultValue(10).setSaveConsumer(newValue -> nativeWaylandOverlayY = newValue).build());
+        *///? }
 
         return builder.build();
     }

@@ -59,15 +59,19 @@ public class BuiltinRuleSet {
 
                             // Red stone
                             ScreenRule.create(DispenserScreen.class, true), // Dispenser, Dropper, etc.
+                            //? if >=1.20.4 {
                             ScreenRule.create(CrafterScreen.class, true),
+                            //? }
                             ScreenRule.create(HopperScreen.class, true),
 
                             // Administration
                             ScreenRule.create(CommandBlockEditScreen.class, true),
                             ScreenRule.create(JigsawBlockEditScreen.class, true),
-                            ScreenRule.create(StructureBlockEditScreen.class, true),
-                            ScreenRule.create(TestBlockEditScreen.class, true),
+                            ScreenRule.create(StructureBlockEditScreen.class, true)
+                            //? if >=1.21.5 {
+                            , ScreenRule.create(TestBlockEditScreen.class, true),
                             ScreenRule.create(TestInstanceBlockEditScreen.class, true)
+                            //? }
                     ),
 
                     new ScreenRuleBinding(

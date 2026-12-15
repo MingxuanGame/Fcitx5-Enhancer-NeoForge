@@ -2,7 +2,11 @@ package cn.xiaym.fcitx5.screen;
 
 import cn.xiaym.fcitx5.Main;
 import cn.xiaym.fcitx5.config.rules.ElementRule;
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? } else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///? }
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,14 +33,14 @@ public class ElementRuleEditScreen extends Screen {
 
     public static Component getYesOrNoText(boolean b) {
         MutableComponent text = Component.translatable("fcitx5.controls." + b);
-        return text.setStyle(text.getStyle().withColor(b ? 0xFF00FF00 /* GREEN */ : 0xFFDF505 /* LIGHT_RED */));
+        return text.setStyle(text.getStyle().withColor(b ? 0xFF00FF00 : 0xFFDF505));
     }
 
     public static Button createRemoveButton(int x, int y, Runnable callback) {
         boolean[] confirmed = { false };
         MutableComponent message = Component.translatable("fcitx5.controls.remove");
         return Button.builder(message.setStyle(message.getStyle()
-                .withColor(0xFFDF5050 /* LIGHT_RED */)), button -> {
+                .withColor(0xFFDF5050)), button -> {
             if (!confirmed[0]) {
                 MutableComponent confirm = Component.translatable("fcitx5.controls.remove.confirm");
                 button.setMessage(confirm.setStyle(confirm.getStyle().withColor(CommonColors.RED)));
@@ -72,10 +76,10 @@ public class ElementRuleEditScreen extends Screen {
             button.setMessage(getYesOrNoText(shouldBlock[0]));
         }).bounds(centerX - 10, 130, 150, 20).build());
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), _ -> onClose()).width(98)
+        addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose()).width(98)
                 .pos(centerX - 150, height - 30).build());
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), _ -> {
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> {
             saveCallback.accept(new ElementRule(commentField.getValue(), screenClassField.getValue(), elementClassField.getValue(), shouldBlock[0]));
             onClose();
         }).width(98).pos(centerX - 50, height - 30).build());
@@ -83,9 +87,10 @@ public class ElementRuleEditScreen extends Screen {
         addRenderableWidget(createRemoveButton(centerX + 50, height - 30, () -> {
             removeCallback.run();
             onClose();
-        })).active = elementRule.comment() != null /* Disable if is newly created */;
+        })).active = elementRule.comment() != null;
     }
 
+    //? if >=26.1 {
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float a) {
         super.extractRenderState(context, mouseX, mouseY, a);
@@ -100,6 +105,25 @@ public class ElementRuleEditScreen extends Screen {
         context.text(font, Component.translatable("fcitx5.screen.ruleEdit.item.elementClass"), centerX - 140, 108, CommonColors.WHITE);
         context.text(font, Component.translatable("fcitx5.screen.ruleEdit.item.shouldBlock"), centerX - 140, 138, CommonColors.WHITE);
     }
+    //? } else {
+    /*@Override
+    public void render(@NotNull GuiGraphics context, int mouseX, int mouseY, float a) {
+        //? if <=1.20.1 {
+        /^this.renderBackground(context);
+        ^///? }
+        super.render(context, mouseX, mouseY, a);
+        int centerX = width / 2;
+
+        // Title
+        context.drawCenteredString(font, Component.translatable("fcitx5.screen.elementRuleEdit.title"), centerX, 20, CommonColors.WHITE);
+
+        // Fields
+        context.drawString(font, Component.translatable("fcitx5.screen.ruleEdit.item.comment"), centerX - 140, 48, CommonColors.WHITE);
+        context.drawString(font, Component.translatable("fcitx5.screen.ruleEdit.item.screenClass"), centerX - 140, 78, CommonColors.WHITE);
+        context.drawString(font, Component.translatable("fcitx5.screen.ruleEdit.item.elementClass"), centerX - 140, 108, CommonColors.WHITE);
+        context.drawString(font, Component.translatable("fcitx5.screen.ruleEdit.item.shouldBlock"), centerX - 140, 138, CommonColors.WHITE);
+    }
+    *///? }
 
     @Override
     public void onClose() {

@@ -7,7 +7,11 @@ import cn.xiaym.fcitx5.screen.ElementRuleEditScreen;
 import cn.xiaym.fcitx5.screen.ScreenRuleEditScreen;
 import me.shedaniel.clothconfig2.gui.entries.AbstractListListEntry;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? } else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///? }
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -50,7 +54,7 @@ public class UserRuleListSqrEntry<T> extends AbstractListListEntry<T, UserRuleLi
             this.value = value;
             this.parentEntry = parentEntry;
 
-            manageButton = Button.builder(Component.translatable("fcitx5.controls.manage"), _ -> {
+            manageButton = Button.builder(Component.translatable("fcitx5.controls.manage"), button -> {
                 if (this.value instanceof ElementRule elementRule) {
                     Main.setScreen(new ElementRuleEditScreen(Main.getScreen(), elementRule, this::handleDeletion, newValue -> {
                         this.value = (T) newValue;
@@ -100,32 +104,28 @@ public class UserRuleListSqrEntry<T> extends AbstractListListEntry<T, UserRuleLi
             return 20;
         }
 
+        //? if >=26.1 {
         @Override
         public void extractRenderState(GuiGraphicsExtractor context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
-            // Background gradient
             long timePast = System.currentTimeMillis() - this.lastTouch;
             int alpha = timePast <= 100L ? 255 : Mth.ceil((double) 255.0F - (double) (Math.min((float) (timePast - 100L), 500.0F) / 500.0F) * (double) 255.0F);
             alpha = alpha * 36 / 255 << 24;
-            context.fillGradient(0, y, MC.getWindow()
-                    .getGuiScaledWidth(), y + entryHeight, 16777215 | alpha, 16777215 | alpha);
+            context.fillGradient(0, y, MC.getWindow().getGuiScaledWidth(), y + entryHeight, 16777215 | alpha, 16777215 | alpha);
 
             if (isMouseOver(mouseX, mouseY)) {
                 lastTouch = System.currentTimeMillis();
             }
 
-            // Content
-            if (value instanceof ElementRule(
-                    String comment, String screenClassName, String elementClassName, boolean shouldBlock
-            )) {
-                MutableComponent text = Component.literal((comment == null || comment
-                        .isEmpty()) ? "%s#%s".formatted(getSimpleClassName(screenClassName), getSimpleClassName(elementClassName)) : "%s (%s#%s)".formatted(comment, getSimpleClassName(screenClassName), getSimpleClassName(elementClassName)));
+            if (value instanceof ElementRule elementRule) {
+                MutableComponent text = Component.literal((elementRule.comment() == null || elementRule.comment()
+                        .isEmpty()) ? "%s#%s".formatted(getSimpleClassName(elementRule.screenClassName()), getSimpleClassName(elementRule.elementClassName())) : "%s (%s#%s)".formatted(elementRule.comment(), getSimpleClassName(elementRule.screenClassName()), getSimpleClassName(elementRule.elementClassName())));
                 context.text(MC.font, text.setStyle(text.getStyle()
-                        .withColor(shouldBlock ? 0xFF00FF00 /* GREEN */ : 0xFFDF505 /* LIGHT_RED */)), x, y + 6, getPreferredTextColor());
-            } else if (value instanceof ScreenRule(String comment, String screenClassName, boolean shouldBlock)) {
-                MutableComponent text = Component.literal((comment == null || comment
-                        .isEmpty()) ? getSimpleClassName(screenClassName) : "%s (%s)".formatted(comment, getSimpleClassName(screenClassName)));
+                        .withColor(elementRule.shouldBlock() ? 0xFF00FF00 : 0xFFDF505)), x, y + 6, getPreferredTextColor());
+            } else if (value instanceof ScreenRule screenRule) {
+                MutableComponent text = Component.literal((screenRule.comment() == null || screenRule.comment()
+                        .isEmpty()) ? getSimpleClassName(screenRule.screenClassName()) : "%s (%s)".formatted(screenRule.comment(), getSimpleClassName(screenRule.screenClassName())));
                 context.text(MC.font, text.setStyle(text.getStyle()
-                        .withColor(shouldBlock ? 0xFF00FF00 /* GREEN */ : 0xFFDF505 /* LIGHT_RED */)), x, y + 6, getPreferredTextColor());
+                        .withColor(screenRule.shouldBlock() ? 0xFF00FF00 : 0xFFDF505)), x, y + 6, getPreferredTextColor());
             } else {
                 throw new IllegalStateException("Can't handle rule of type " + value.getClass());
             }
@@ -133,6 +133,36 @@ public class UserRuleListSqrEntry<T> extends AbstractListListEntry<T, UserRuleLi
             manageButton.setPosition(x + entryWidth - 150, y);
             manageButton.extractRenderState(context, mouseX, mouseY, delta);
         }
+        //?} else {
+        /*@Override
+        public void render(GuiGraphics context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
+            long timePast = System.currentTimeMillis() - this.lastTouch;
+            int alpha = timePast <= 100L ? 255 : Mth.ceil((double) 255.0F - (double) (Math.min((float) (timePast - 100L), 500.0F) / 500.0F) * (double) 255.0F);
+            alpha = alpha * 36 / 255 << 24;
+            context.fillGradient(0, y, MC.getWindow().getGuiScaledWidth(), y + entryHeight, 16777215 | alpha, 16777215 | alpha);
+
+            if (isMouseOver(mouseX, mouseY)) {
+                lastTouch = System.currentTimeMillis();
+            }
+
+            if (value instanceof ElementRule elementRule) {
+                MutableComponent text = Component.literal((elementRule.comment() == null || elementRule.comment()
+                        .isEmpty()) ? "%s#%s".formatted(getSimpleClassName(elementRule.screenClassName()), getSimpleClassName(elementRule.elementClassName())) : "%s (%s#%s)".formatted(elementRule.comment(), getSimpleClassName(elementRule.screenClassName()), getSimpleClassName(elementRule.elementClassName())));
+                context.drawString(MC.font, text.setStyle(text.getStyle()
+                        .withColor(elementRule.shouldBlock() ? 0xFF00FF00 : 0xFFDF505)), x, y + 6, getPreferredTextColor());
+            } else if (value instanceof ScreenRule screenRule) {
+                MutableComponent text = Component.literal((screenRule.comment() == null || screenRule.comment()
+                        .isEmpty()) ? getSimpleClassName(screenRule.screenClassName()) : "%s (%s)".formatted(screenRule.comment(), getSimpleClassName(screenRule.screenClassName())));
+                context.drawString(MC.font, text.setStyle(text.getStyle()
+                        .withColor(screenRule.shouldBlock() ? 0xFF00FF00 : 0xFFDF505)), x, y + 6, getPreferredTextColor());
+            } else {
+                throw new IllegalStateException("Can't handle rule of type " + value.getClass());
+            }
+
+            manageButton.setPosition(x + entryWidth - 150, y);
+            manageButton.render(context, mouseX, mouseY, delta);
+        }
+        *///? }
 
         @Override
         public void updateNarration(@NotNull NarrationElementOutput builder) {
